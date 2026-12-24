@@ -6,7 +6,7 @@ public sealed partial class WorldCustomizer
     static readonly int[] layout={0,1,7,3,4,5,9,10,2,6,11,8};
     static readonly string[] groups={"Мир","Руки","Эффекты","Стиль"};
     static readonly string[] names={"Туман","Освещение","Частицы","Позиция XYZ","Bloom знака","Контур рук","Окружение","Дождь","Интерфейс","Погода","Лучи света","Формат экрана"};
-    static readonly string[] keywords={"fog rgb density","light tint свет яркость","snow particles снег пепел звёзды светлячки 3d","rho ρ пентаграмма пентаграммы сигил браслет запястья смещение положение позиция xyz камера наклон диагональ pitch поворот влево вправо угол yaw вращение","glow свечение ореол пульс","glow rgb свечение рук","region environment зоны профили","rain core ливень","menu меню анимации тема","weather туман ветер динамика молнии гроза вспышки","shafts объёмные свет лучи","aspect ratio аспект аспексрэйто растяжение экран разрешение fov 4:3 16:9 5:4 21:9"};
+    static readonly string[] keywords={"fog rgb density","light tint свет яркость","snow particles снег пепел звёзды светлячки 3d","rho ρ пентаграмма пентаграммы сигил браслет запястья смещение положение позиция xyz камера наклон диагональ pitch поворот влево вправо угол yaw вращение","glow свечение ореол пульс","glow rgb свечение рук","region environment зоны профили","rain core ливень","menu меню анимации тема hud худ хват fps кадры зона","weather туман ветер динамика молнии гроза вспышки","shafts объёмные свет лучи","aspect ratio аспект аспексрэйто растяжение экран разрешение fov 4:3 16:9 5:4 21:9"};
     bool particleDetails;
     int positionTarget;
     static readonly string[] modes={"Снег","Пепел","Звёзды","Светлячки"};
@@ -104,7 +104,7 @@ public sealed partial class WorldCustomizer
                 for(int i=0;i<keys.Length;i++) if(keys[i].Value==key)
                 { toggles[i].Value=!toggles[i].Value; Config.Save(); e.Use(); break; }
         }
-        if(!open) return;
+        if(!open) { if(e.type==EventType.Repaint) DrawHud(); return; }
         if(e.rawType==EventType.MouseUp) drag=0;
         float scale=Mathf.Min(Mathf.Clamp(Screen.height/1080f,1f,1.25f),Mathf.Min(Screen.width/(panel.width+24),Screen.height/(panel.height+24)));
         if(scale<=0) return;
@@ -206,7 +206,7 @@ public sealed partial class WorldCustomizer
             if(card==3 && lo==-hi && Mathf.Abs(value)<hi*(hi==180?.009f:.025f)) value=0;
             if(compact && integer) value=Mathf.Round(value);
             if(card==23) traces.Value=true;
-            else if(card!=8) Edited(card);
+            else if(card!=8 && card!=24) Edited(card);
         }
         float f=Mathf.InverseLerp(lo,hi,value);
         Text(15,compact?y-4:y,153,label,ink,13);
@@ -440,6 +440,7 @@ public sealed partial class WorldCustomizer
                 if(Button(127,159,106,"Лёд")) menuTint.Value=new Color(.43f,.76f,1);
                 if(Button(15,199,106,"Сирень")) menuTint.Value=new Color(.78f,.66f,1);
                 if(Button(127,199,106,"Закат")) menuTint.Value=new Color(1,.66f,.43f);
+                if(Button(15,244,218,"HUD забега")) { drag=0; modal=6; }
                 Hint("F8  /  Right Shift");
                 break;
         }
@@ -513,7 +514,7 @@ public sealed partial class WorldCustomizer
             if(Link(207,405,32,">")) page=(page+1)%((count+2)/3);
         }
         if(Button(count>3?252:125,403,108,sampling?"Замер…":"Замер FPS")) modal=5;
-        if(!missingDust && count<=3) Text(264,405,270,"0.15   /   "+regionLabel,muted,12,true);
+        if(!missingDust && count<=3) Text(264,405,270,"0.16   /   "+regionLabel,muted,12,true);
         if(missingDust && particles.Value) Text(365,405,196,"Частицы недоступны",muted,12);
         if(Link(568,405,100,"Сбросить")) modal=3;
         if(Button(688,403,98,"Готово",true)) { Dismiss(); Close(); }
@@ -522,12 +523,13 @@ public sealed partial class WorldCustomizer
         {
             card=22;
             Fill(new Rect(0,0,panel.width,panel.height),new Color(0,0,0,.62f),15);
-            int h=modal<=1 || modal==5 || modal==4?416:214;
+            int h=modal<=1 || modal==6 || modal==5 || modal==4?416:214;
             Rect box=new Rect((panel.width-464)/2,(panel.height-h)/2,464,h);
             Fill(box,tile,17);
             GUI.BeginGroup(new Rect(box.x+24,box.y+24,416,h-40));
             if(modal==0) Presets();
             else if(modal==5) FramePanel();
+            else if(modal==6) HudPanel();
             else if(modal==1) Picker();
             else if(modal==4) StylePanel();
             else if(modal==2)

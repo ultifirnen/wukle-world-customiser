@@ -2,7 +2,7 @@ using BepInEx;
 using BepInEx.Configuration;
 using UnityEngine;
 
-[BepInPlugin("ult.whiteknuckle.world", "World Customizer", "0.15.0")]
+[BepInPlugin("ult.whiteknuckle.world", "World Customizer", "0.16.0")]
 public sealed partial class WorldCustomizer : BaseUnityPlugin
 {
     const string Top = "_FOGCOLORTOP", Bottom = "_FOGCOLORBOTTOM",
@@ -72,6 +72,7 @@ public sealed partial class WorldCustomizer : BaseUnityPlugin
         BindView();
         BindExtras();
         BindMenu();
+        BindHud();
     }
 
     void OnEnable()
@@ -237,6 +238,7 @@ public sealed partial class WorldCustomizer : BaseUnityPlugin
         try { TickSky(); }
         catch(System.Exception ex) { weather.Value=shafts.Value=false; ClearSky(); Logger.LogError(ex); }
         MeasureFrames();
+        TickHud();
         TickAtmosphere();
         try { StyleTitle(); UpdateTitleParticles(); }
         catch(System.Exception ex) { customTitle.Value=false; ClearTitle(); Logger.LogError(ex); }

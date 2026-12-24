@@ -13,7 +13,7 @@ files=("$bep" "$(dirname "$bep")/0Harmony.dll")
 for lib in Assembly-CSharp ALINE Drawing mscorlib System System.Core netstandard UnityEngine UnityEngine.CoreModule UnityEngine.AssetBundleModule UnityEngine.IMGUIModule UnityEngine.TextRenderingModule UnityEngine.ParticleSystemModule Unity.Postprocessing.Runtime UnityEngine.PhysicsModule UnityEngine.SpriteMaskModule UnityEngine.UI UnityEngine.UIModule; do
     files+=("$managed/$lib.dll")
 done
-for file in "${files[@]}" WorldCustomizer.cs Menu.cs Atmosphere.cs Glow.cs Cosmetics.cs Presets.cs View.cs OutlineShader.cs Rain.cs Bracelets.cs Performance.cs Sky.cs Shafts.cs HandStyle.cs; do
+for file in "${files[@]}" WorldCustomizer.cs Menu.cs Atmosphere.cs Glow.cs Cosmetics.cs Presets.cs View.cs OutlineShader.cs Rain.cs Bracelets.cs Performance.cs Sky.cs Shafts.cs HandStyle.cs Hud.cs; do
     [[ -s "$file" ]] || { echo "Не найден файл $file" >&2; exit 1; }
 done
 echo "BepInEx для компиляции — $bep"
@@ -33,7 +33,7 @@ else
     export WINEPREFIX="$PWD/build/wine"
     for file in "${files[@]}"; do args+=("-r:Z:${file//\//\\}"); done
 fi
-"${compiler[@]}" "${args[@]}" WorldCustomizer.cs Menu.cs Atmosphere.cs Glow.cs Cosmetics.cs Presets.cs View.cs OutlineShader.cs Rain.cs Bracelets.cs Performance.cs Sky.cs Shafts.cs HandStyle.cs
+"${compiler[@]}" "${args[@]}" WorldCustomizer.cs Menu.cs Atmosphere.cs Glow.cs Cosmetics.cs Presets.cs View.cs OutlineShader.cs Rain.cs Bracelets.cs Performance.cs Sky.cs Shafts.cs HandStyle.cs Hud.cs
 test -s build/staging/WorldCustomizer.dll
 mv build/staging/WorldCustomizer.dll build/WorldCustomizer.dll
 echo "Готово — $PWD/build/WorldCustomizer.dll"

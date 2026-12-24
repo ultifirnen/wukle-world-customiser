@@ -1,8 +1,8 @@
 """Static package and compatibility checks. Does not launch Unity."""
 from pathlib import Path
-import re, subprocess, sys, tempfile
+import os, re, subprocess, sys, tempfile
 root=Path(__file__).parent.resolve()
-common=Path.home()/'.local/share/Steam/steamapps/common/White Knuckle'
+common=Path(os.environ.get("STEAM_COMMON",Path.home()/".local/share/Steam/steamapps/common"))/"White Knuckle"
 build=(root/'build.sh').read_text()
 sources=[p.name for p in root.glob('*.cs')]
 for file in sources:
@@ -92,7 +92,7 @@ with tempfile.TemporaryDirectory() as tmp:
             assert token not in path.read_bytes()
 libs=re.search(r'for lib in (.*); do',build)[1].split()
 d=b''.join((common/'White Knuckle_Data/Managed'/(x+'.dll')).read_bytes() for x in libs)
-for symbol in 'currentRegion regionName isPaused pauseMenu localPlayer handModel hands inventoryCam overlayCam set_forceRenderingOff SetNextControlName TextClipping get_center set_center GetNameOfFocusedControl IsChildOf TransformDirection LoadFromFile LoadAsset Unload'.split():
+for symbol in 'GetGripStrengthPercent currentRegion regionName isPaused pauseMenu localPlayer handModel hands inventoryCam overlayCam set_forceRenderingOff SetNextControlName TextClipping get_center set_center GetNameOfFocusedControl IsChildOf TransformDirection LoadFromFile LoadAsset Unload'.split():
     assert symbol.encode()+b'\0' in d,symbol
 print('Static checks passed: source list, module layout, preset fields, config migration, assembly symbols.')
 # Camera and hand APIs in the installed game and its Harmony runtime.
